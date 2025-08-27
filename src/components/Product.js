@@ -1,63 +1,44 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Image,
-  StyleSheet,
-  TouchableOpacity,
-  Dimensions,
-  FlatList,
-} from 'react-native';
+import { View, Text, Image, StyleSheet, TouchableOpacity, Dimensions, FlatList } from 'react-native';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { products } from '../data/seedData';
+import { COLORS, SIZES, SHADOWS } from '../theme/theme';
 
 const { width: screenWidth } = Dimensions.get('window');
-const cardWidth = screenWidth / 2 - 24;
+const cardWidth = (screenWidth - SIZES.padding * 4) / 3;
 
-const Product = ({ onAddToCart = () => {} }) => {
+const Product = ({ navigation }) => {
   const renderItem = ({ item }) => {
     const isDiscounted = item.old_price && item.old_price > item.price;
+    const discountPercent = isDiscounted
+      ? Math.round(((item.old_price - item.price) / item.old_price) * 100)
+      : 0;
+
     return (
-      <View style={styles.card}>
+      <TouchableOpacity
+        style={[styles.card, SHADOWS.medium]}
+        activeOpacity={0.8}
+        onPress={() => navigation.navigate('ProductDetail', { product: item })}
+      >
         <View style={styles.imageWrapper}>
-          <Image
-            source={{ uri: item.image }}
-            style={styles.image}
-            resizeMode="cover"
-          />
+          <Image source={{ uri: item.image }} style={styles.image} resizeMode="cover" />
           {isDiscounted && (
             <View style={styles.ribbon}>
-              <Text style={styles.ribbonText}>SALE</Text>
+              <Text style={styles.ribbonText}>{discountPercent}% OFF</Text>
             </View>
           )}
         </View>
+
         <View style={styles.details}>
-          <Text style={styles.name} numberOfLines={2}>
-            {item.name}
-          </Text>
-          <View style={styles.priceRow}>
-            <Text style={[styles.price, isDiscounted && { color: '#e53935' }]}>
-              ₹{item.price}
+          <Text style={styles.name} numberOfLines={2}>{item.name}</Text>
+          <View style={styles.bottomRow}>
+            <Text style={[styles.price, isDiscounted && { color: COLORS.error }]}>
+              Rs.{item.price}
             </Text>
-            {isDiscounted && (
-              <Text style={styles.oldPrice}>₹{item.old_price}</Text>
-            )}
+            {isDiscounted && <Text style={styles.oldPrice}>Rs.{item.old_price}</Text>}
           </View>
         </View>
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => onAddToCart(item)}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.buttonText}>Add to Cart</Text>
-          <MaterialCommunityIcons
-            name="cart-plus"
-            size={18}
-            color="#fff"
-            style={{ marginLeft: 8 }}
-          />
-        </TouchableOpacity>
-      </View>
+      </TouchableOpacity>
     );
   };
 
@@ -67,8 +48,8 @@ const Product = ({ onAddToCart = () => {} }) => {
       <FlatList
         data={products}
         renderItem={renderItem}
-        keyExtractor={(item) => item.name}
-        numColumns={2}
+        keyExtractor={(item) => item.id.toString()}
+        numColumns={3}
         columnWrapperStyle={styles.row}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 24 }}
@@ -78,116 +59,20 @@ const Product = ({ onAddToCart = () => {} }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 16,
-    backgroundColor: '#f0f4f8',
-  },
-  heading: {
-    fontSize: 28,
-    fontWeight: '900',
-    marginVertical: 20,
-    color: '#1a202c',
-  },
-  row: {
-    justifyContent: 'space-between',
-  },
-  card: {
-    width: cardWidth,
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    marginVertical: 12,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 10,
-  },
-  imageWrapper: {
-    width: '100%',
-    aspectRatio: 1,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: '#f9fafb',
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  ribbon: {
-    position: 'absolute',
-    top: 12,
-    left: -30,
-    backgroundColor: '#e53935',
-    paddingVertical: 6,
-    paddingHorizontal: 50,
-    transform: [{ rotate: '-45deg' }],
-    shadowColor: '#e53935',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.8,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  ribbonText: {
-    color: '#fff',
-    fontWeight: '900',
-    fontSize: 12,
-    textAlign: 'center',
-    letterSpacing: 1,
-  },
-  details: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
-  name: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2d3748',
-    marginBottom: 8,
-    lineHeight: 22,
-  },
-  priceRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  price: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#059669',
-    marginRight: 8,
-  },
-  oldPrice: {
-    fontSize: 14,
-    color: '#a0aec0',
-    textDecorationLine: 'line-through',
-  },
-  button: {
-    flexDirection: 'row',
-    backgroundColor: '#059669',
-    marginHorizontal: 20,
-    marginBottom: 16,
-    borderRadius: 25,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    shadowColor: '#059669cc',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.4,
-    shadowRadius: 6,
-
-    elevation: 5,
-  },
-  buttonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#fff',
-    letterSpacing: 0.6,
-  },
+  container: { flex: 1, paddingHorizontal: SIZES.padding },
+  heading: { fontSize: SIZES.fontLarge, fontWeight: '900', marginVertical: SIZES.margin, color: COLORS.text },
+  row: { justifyContent: 'space-between', marginBottom: SIZES.margin / 2 },
+  card: { width: cardWidth, backgroundColor: COLORS.white, borderRadius: SIZES.borderRadius, overflow: 'hidden' },
+  imageWrapper: { width: '100%', aspectRatio: 1, borderTopLeftRadius: SIZES.borderRadius, borderTopRightRadius: SIZES.borderRadius, overflow: 'hidden' },
+  image: { width: '100%', height: '100%' },
+  ribbon: { position: 'absolute', top: 5, right: 5, backgroundColor: COLORS.error, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  ribbonText: { color: COLORS.white, fontSize: 10, fontWeight: '700' },
+  details: { padding: 4 },
+  name: { fontSize: 12, fontWeight: '700', color: COLORS.text, lineHeight: 16, marginBottom: 2 },
+  bottomRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  price: { fontSize: 12, fontWeight: '900', color: COLORS.primary },
+  oldPrice: { fontSize: 10, color: COLORS.muted, textDecorationLine: 'line-through', marginLeft: 4 },
+  button: { backgroundColor: COLORS.primary, borderRadius: 12, padding: 4, justifyContent: 'center', alignItems: 'center' },
 });
 
 export default Product;

@@ -6,6 +6,18 @@ const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
  *
  * @type {import('@react-native/metro-config').MetroConfig}
  */
-const config = {};
+const defaultConfig = getDefaultConfig(__dirname);
 
-module.exports = mergeConfig(getDefaultConfig(__dirname), config);
+const config = {
+  resolver: {
+    // Some packages use `.cjs` files
+    sourceExts: [...defaultConfig.resolver.sourceExts, 'cjs'],
+  },
+  transformer: {
+    ...defaultConfig.transformer,
+    // Remove the babelTransformerPath override entirely
+    // babelTransformerPath: require.resolve('react-native-reanimated/plugin'), <-- REMOVE THIS
+  },
+};
+
+module.exports = mergeConfig(defaultConfig, config);
